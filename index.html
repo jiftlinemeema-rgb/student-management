@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="container">
+        <h1>Student Management System</h1>
+        
+        <!-- Add Student Form -->
+        <div class="form-section">
+            <h2>Add New Student</h2>
+            <input type="text" id="name" placeholder="Name">
+            <input type="email" id="email" placeholder="Email">
+            <input type="number" id="age" placeholder="Age">
+            <input type="text" id="course" placeholder="Course">
+            <button onclick="addStudent()">Add Student</button>
+        </div>
+
+        <!-- Students List -->
+        <div class="list-section">
+            <h2>All Students</h2>
+            <div id="studentsList"></div>
+        </div>
+    </div>
+
+    <script>
+        // Fetch and display all students
+        function loadStudents() {
+            fetch('/students')
+                .then(res => res.json())
+                .then(data => {
+                    const list = document.getElementById('studentsList');
+                    list.innerHTML = data.map(student => `
+                        <div class="student-card">
+                            <p><strong>${student.name}</strong></p>
+                            <p>Email: ${student.email}</p>
+                            <p>Age: ${student.age} | Course: ${student.course}</p>
+                            <button onclick="deleteStudent(${student.id})">Delete</button>
+                        </div>
+                    `).join('');
+                });
+        }
+
+        // Add new student
+        function addStudent() {
+            const student = {
+                name: document.getElementById('name').value,
+                email: document.getElementById('email').value,
+                age: document.getElementById('age').value,
+                course: document.getElementById('course').value
+            };
+
+            fetch('/students', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(student)
+            })
+            .then(() => {
+                document.getElementById('name').value = '';
+                document.getElementById('email').value = '';
+                document.getElementById('age').value = '';
+                document.getElementById('course').value = '';
+                loadStudents();
+            });
+        }
+
+        // Delete student
+        function deleteStudent(id) {
+            fetch(`/students/${id}`, { method: 'DELETE' })
+                .then(() => loadStudents());
+        }
+
+        // Load students on page load
+        loadStudents();
+    </script>
+</body>
+</html>
